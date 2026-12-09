@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { responsive, SIZES } from '@/lib/images';
 
-export function Gallery({ images, title }: { images: string[]; title: string }) {
+export function Gallery({ images, title, alts = {} }: { images: string[]; title: string; alts?: Record<string, string> }) {
+  const alt = (src: string, i: number) => alts[src]?.trim() || `${title} ภาพที่ ${i + 1}`;
   const [active, setActive] = useState(0);
   const [limit, setLimit] = useState(12);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -29,7 +30,7 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
       <div className="gallery">
         {images.slice(0, limit).map((src, i) => (
           <button key={src + i} type="button" onClick={e => open(i, e.currentTarget)} aria-label={`ดูภาพที่ ${i + 1} จาก ${images.length}`}>
-            <img {...responsive(src, SIZES.half)} alt={`${title} ภาพที่ ${i + 1}`} loading="lazy" />
+            <img {...responsive(src, SIZES.half)} alt={alt(src, i)} loading="lazy" />
           </button>
         ))}
       </div>
@@ -41,7 +42,7 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
         onKeyDown={e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }}>
         <button type="button" className="lightbox__close" onClick={() => dialog.current?.close()} aria-label="ปิดภาพ"><X /></button>
         <button type="button" onClick={() => go(-1)} aria-label="ภาพก่อนหน้า"><ChevronLeft /></button>
-        <img src={images[active]} alt={`${title} ภาพที่ ${active + 1}`} />
+        <img src={images[active]} alt={alt(images[active], active)} />
         <button type="button" onClick={() => go(1)} aria-label="ภาพถัดไป"><ChevronRight /></button>
         <span className="lightbox__count">{active + 1} / {images.length}</span>
       </dialog>
