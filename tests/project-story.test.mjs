@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {contentSchema} from '../src/lib/validation.ts';
+import fs from 'node:fs';const row=JSON.parse(fs.readFileSync('data/imported.json'))[1];
+test('project story and verified comparison survive admin validation',()=>{const input={...row,seoTitle:'SEO title',projectStory:{challenge:'เตรียมพื้นที่',approach:'ปรับระดับ',outcome:'ส่งมอบงาน'},comparison:{before:'/before.jpg',after:'/after.jpg',caption:'โครงการเดียวกัน',confirmed:true}};const value=contentSchema.parse(input);assert.deepEqual(value.projectStory,input.projectStory);assert.deepEqual(value.comparison,input.comparison);assert.equal(value.seoTitle,'SEO title');});
+test('confirmed before-after pair requires two distinct valid image URLs',()=>{assert.equal(contentSchema.safeParse({...row,comparison:{before:'/same.jpg',after:'/same.jpg',caption:'',confirmed:true}}).success,false);assert.equal(contentSchema.safeParse({...row,comparison:{before:'javascript:alert(1)',after:'/after.jpg',caption:'',confirmed:true}}).success,false);});
+test('confirmed comparison rejects an HTTP prefix without a valid host',()=>{assert.equal(contentSchema.safeParse({...row,comparison:{before:'https://',after:'/after.jpg',caption:'',confirmed:true}}).success,false);});

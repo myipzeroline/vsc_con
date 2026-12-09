@@ -1,0 +1,13 @@
+import {z} from 'zod';
+const link=z.string().max(4000).refine(v=>v===''||(/^\/(?!\/)/.test(v)&&!v.includes('\\'))||/^(https?:\/\/|tel:|mailto:)/.test(v),'ลิงก์ไม่ถูกต้อง');
+const image=z.string().max(4000).refine(v=>{
+  if(v==='') return true;
+  if(/[\u0000-\u0020\\]/.test(v)) return false;
+  if(/^\/(?!\/)/.test(v)) return true;
+  try { const url=new URL(v); return /^https?:\/\//.test(v)&&['http:','https:'].includes(url.protocol)&&!!url.hostname; }
+  catch { return false; }
+},'URL รูปภาพไม่ถูกต้อง');
+const comparison=z.object({before:image,after:image,caption:z.string().max(2000),confirmed:z.boolean()}).refine(v=>!v.confirmed||(!!v.before&&!!v.after&&v.before!==v.after),"กรุณาเลือกภาพก่อนและหลังที่แตกต่างกันให้ครบ");
+export const contentSchema=z.object({seoTitle:z.string().max(2000).optional(),projectStory:z.object({challenge:z.string().max(5000),approach:z.string().max(5000),outcome:z.string().max(5000)}).optional(),comparison:comparison.optional(),id:z.string().regex(/^[a-zA-Z0-9-]{1,40}$/),path:z.string().min(1).max(700).refine(v=>/^\/(?!\/)/.test(v)&&!/[?#\\]/.test(v)&&!/^\/(api|admin|media)(\/|$)/.test(v),'เส้นทางไม่ถูกต้อง'),title:z.string().min(1).max(2000),category:z.enum(['project','service','equipment','article','page']),description:z.string().max(20000),body:z.string().max(500000),image,images:z.array(image).max(1000),links:z.array(z.object({href:link,text:z.string().max(5000),image:image.optional(),date:z.string().optional()})).max(2000),videos:z.array(link).max(100),published:z.boolean(),sourceUrl:link,date:z.string().max(100),sortOrder:z.number().int().min(-100000).max(100000)});
+const str=z.string().max(20000);
+export const settingsSchema=z.object({brand:z.object({name:str,english:str,logo:image,logoWhite:image,tagline:str}),contact:z.object({phone:str,email:z.email(),address:str,facebook:link,map:link,line:link.optional(),youtube:link.optional(),tiktok:link.optional()}),nav:z.array(z.object({label:str,href:link})).max(30),hero:z.object({eyebrow:str,title:str,highlight:str,description:str,image,primary:str,secondary:str,caption:str}),about:z.object({eyebrow:str,title:str,description:str,image,button:str}),stats:z.array(z.object({value:str,label:str})).max(12),sections:z.object({services:str,servicesIntro:str,projects:str,projectsIntro:str,equipment:str,equipmentIntro:str,news:str,newsIntro:str,all:str,readMore:str,contactTitle:str,contactIntro:str,contactButton:str,footer:str}),services:z.array(z.object({title:str,description:str,href:link,image})).max(50),values:z.array(z.object({title:str,description:str})).max(30),seo:z.object({title:str,description:str}),theme:z.object({accent:z.string().regex(/^#[0-9a-fA-F]{6}$/)})});

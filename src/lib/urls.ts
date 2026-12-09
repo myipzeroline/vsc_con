@@ -1,0 +1,2 @@
+export function safeHref(value:string){if(value.startsWith('/')&&!value.startsWith('//')&&!value.includes('\\'))return value;try{const u=new URL(value);if(['https:','http:','tel:','mailto:'].includes(u.protocol))return value;}catch{}return '#';}
+export function safeVideo(value:string){try{const u=new URL(value);return u.protocol==='https:'&&['www.youtube.com','youtube.com','www.youtube-nocookie.com','player.vimeo.com'].includes(u.hostname)?value:null;}catch{return null;}}

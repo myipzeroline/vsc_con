@@ -1,0 +1,18 @@
+node_modules/
+.next/
+.env*
+!.env.example
+data/local-content.json
+public/uploads/
+test-results/
+.codebase-memory/
+.admin-credentials
+data/uploads/
+*.tsbuildinfo
+.backups/
+
+# Markdown files stay local (owner request, 9 Dec 2026)
+*.md
+# Impeccable: third-party reference images and hook cache are local only
+.impeccable/reference/
+.impeccable/hook.cache.json

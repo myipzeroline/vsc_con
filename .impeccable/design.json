@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T08:30:00+07:00",
+  "title": "Design System: Vessuwan Construction",
+  "extensions": {
+    "colorMeta": {
+      "sheet": { "role": "neutral", "displayName": "Sheet White", "canonical": "#fbfbf8", "tonalRamp": ["#1b1c1a", "#33352f", "#4f524a", "#6e7268", "#929689", "#b8bcae", "#dfe2d6", "#fbfbf8"] },
+      "tint": { "role": "neutral", "displayName": "Land Tint", "canonical": "#eef1ea", "tonalRamp": ["#1a1d18", "#30352d", "#4a5145", "#687061", "#8b9383", "#b2b9a9", "#d8ded0", "#eef1ea"] },
+      "ink": { "role": "neutral", "displayName": "Map Ink", "canonical": "#151917", "tonalRamp": ["#151917", "#262c29", "#3d4440", "#5c6560", "#7f8883", "#a6aea9", "#ced4d0", "#eef1ef"] },
+      "marking-orange": { "role": "primary", "displayName": "Marking Orange", "canonical": "#f36f21", "tonalRamp": ["#3a1504", "#6b2707", "#a03b0b", "#b5480f", "#f36f21", "#f7955d", "#fbc09b", "#fde6d7"] },
+      "marking-ink": { "role": "primary", "displayName": "Marking Ink", "canonical": "#b5480f", "tonalRamp": ["#2e1003", "#561e06", "#7f2d09", "#b5480f", "#d96226", "#e98e5c", "#f4bc9b", "#fbe5d8"] },
+      "water-blue": { "role": "secondary", "displayName": "Water Blue", "canonical": "#1e6aa6", "tonalRamp": ["#071a2a", "#0d3150", "#144a78", "#1e6aa6", "#4b8bc0", "#7fadd4", "#b5d0e7", "#e4eef7"] },
+      "terrain-sienna": { "role": "tertiary", "displayName": "Terrain Sienna", "canonical": "#8b5e3c", "tonalRamp": ["#21150c", "#3d2817", "#5f3f25", "#8b5e3c", "#a97f5e", "#c6a487", "#e1cbb7", "#f5ece4"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page H1s; the hero H1 keeps Thai word pairs together with nowrap phrase spans." },
+      "headline": { "displayName": "Headline", "purpose": "Band H2s." },
+      "title": { "displayName": "Title", "purpose": "Card, plot, step and panel titles." },
+      "body": { "displayName": "Body", "purpose": "Reading text, ledes and prose (62-72ch)." },
+      "label": { "displayName": "Label", "purpose": "Metadata, legend chips, field labels." },
+      "figure": { "displayName": "Figure", "purpose": "Counts, dates and measurements in tabular lining numerals." }
+    },
+    "shadows": [
+      { "name": "floating-panel", "value": "0 10px 28px -14px rgba(21, 25, 23, .45)", "purpose": "Place panel and latest-project inset floating over the map." },
+      { "name": "assistant", "value": "0 24px 60px -24px rgba(21, 25, 23, .55)", "purpose": "AI assistant panel." }
+    ],
+    "motion": [
+      { "name": "plot", "value": "500ms cubic-bezier(.22, 1, .36, 1), staggered 280ms per delivery year", "purpose": "The one authored moment: points plot in order of delivery year on load." },
+      { "name": "pulse", "value": "2.4s ease-out, 2 iterations", "purpose": "Ring around the newest delivered project." },
+      { "name": "state", "value": "180ms ease-out", "purpose": "Button and chip inversions." },
+      { "name": "photo-zoom", "value": "600ms cubic-bezier(.22, 1, .36, 1), scale 1.03", "purpose": "Framed photos on hover." }
+    ],
+    "breakpoints": [
+      { "name": "stack", "value": "1080px" },
+      { "name": "phone", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single orange action of a view, such as the quote request.",
+      "html": "<button class=\"ds-btn-primary\">ขอใบเสนอราคา</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; background: #f36f21; color: #151917; border: 1.5px solid #f36f21; border-radius: 0; font-family: 'Bai Jamjuree', sans-serif; font-weight: 600; font-size: 1rem; transition: background-color .18s ease-out, color .18s ease-out, border-color .18s ease-out; } .ds-btn-primary:hover { background: #151917; border-color: #151917; color: #f36f21; } .ds-btn-primary:focus-visible { outline: 2px solid #b5480f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Inked outline for every other action (LINE, phone, show more).",
+      "html": "<button class=\"ds-btn-secondary\">คุยทาง LINE</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; background: #fbfbf8; color: #151917; border: 1.5px solid #151917; border-radius: 0; font-family: 'Bai Jamjuree', sans-serif; font-weight: 600; font-size: 1rem; transition: background-color .18s ease-out, color .18s ease-out; } .ds-btn-secondary:hover { background: #151917; color: #fbfbf8; } .ds-btn-secondary:focus-visible { outline: 2px solid #b5480f; outline-offset: 3px; }"
+    },
+    {
+      "name": "Legend Chip",
+      "kind": "chip",
+      "refersTo": "legend-chip",
+      "description": "Map legend filter with work-type glyph and tabular count; active state inverts to ink.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" fill=\"#fbfbf8\" stroke=\"#8b5e3c\" stroke-width=\"2\"/><path d=\"M3 15 15 3M3 21 21 3M9 21 21 9\" stroke=\"#8b5e3c\" stroke-width=\"1.6\"/></svg>ถมดิน<span class=\"ds-count\">80</span></button><button class=\"ds-chip\" aria-pressed=\"true\">2568<span class=\"ds-count\">64</span></button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; margin-right: 6px; border: 1px solid rgba(21,25,23,.14); background: #fbfbf8; color: #151917; border-radius: 0; font-family: 'Anuphan', sans-serif; font-size: .875rem; } .ds-chip:hover { border-color: #151917; } .ds-chip[aria-pressed='true'] { background: #151917; color: #fbfbf8; border: 1.5px solid #151917; } .ds-count { font-family: 'Bai Jamjuree', sans-serif; font-variant-numeric: tabular-nums; opacity: .75; }"
+    },
+    {
+      "name": "Line Input",
+      "kind": "input",
+      "refersTo": "input-line",
+      "description": "Survey-form field: label above, single ink underline, no box.",
+      "html": "<label class=\"ds-field\"><span>ขนาดพื้นที่ (ถ้าทราบ)</span><input placeholder=\"เช่น 2\"></label>",
+      "css": ".ds-field { display: grid; gap: 4px; padding: 12px 16px; background: #fbfbf8; font-family: 'Anuphan', sans-serif; } .ds-field span { font-size: .875rem; color: #5c6560; } .ds-field input { min-height: 44px; border: 0; border-bottom: 1.5px solid #151917; background: transparent; font-size: 1.0625rem; border-radius: 0; color: #151917; } .ds-field input::placeholder { color: #5c6560; } .ds-field input:focus-visible { outline: 2px solid #b5480f; outline-offset: 3px; } .ds-field input[aria-invalid='true'] { border-bottom: 3px solid #b5480f; }"
+    },
+    {
+      "name": "Spec Table",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Ruled definition list holding every measured fact of a project.",
+      "html": "<dl class=\"ds-spec\"><dt>หน่วยงาน</dt><dd>มหาวิทยาลัยพะเยา</dd><dt>สถานที่</dt><dd>ต.แม่กา อ.เมืองพะเยา จ.พะเยา</dd><dt>ส่งมอบ</dt><dd>11 ก.ค. 2568</dd><dt>ขนาดงาน</dt><dd>300 ตัน</dd></dl>",
+      "css": ".ds-spec { display: grid; grid-template-columns: max-content 1fr; margin: 0; border-top: 1px solid #151917; font-size: .9375rem; } .ds-spec dt, .ds-spec dd { margin: 0; padding: 7px 0; border-bottom: 1px solid rgba(21,25,23,.14); } .ds-spec dt { padding-right: 18px; color: #5c6560; font-family: 'Anuphan', sans-serif; } .ds-spec dd { font-family: 'Bai Jamjuree', sans-serif; font-weight: 500; font-variant-numeric: tabular-nums; color: #151917; }"
+    },
+    {
+      "name": "Plotted Point",
+      "kind": "custom",
+      "description": "Map marker for delivered projects at one place; radius grows with the count, inverts on focus.",
+      "html": "<svg class=\"ds-map\" viewBox=\"0 0 220 120\"><rect width=\"220\" height=\"120\" fill=\"#eef1ea\" stroke=\"#151917\"/><g class=\"ds-point\" tabindex=\"0\"><circle cx=\"70\" cy=\"60\" r=\"22\"/><text x=\"70\" y=\"60\">23</text></g><g class=\"ds-point\" tabindex=\"0\"><circle cx=\"150\" cy=\"58\" r=\"11\"/></g></svg>",
+      "css": ".ds-map { width: 220px; height: 120px; } .ds-point circle { fill: #f36f21; stroke: #151917; stroke-width: 1.5; transition: fill .2s ease-out; } .ds-point text { font-family: 'Bai Jamjuree', sans-serif; font-weight: 700; font-size: 15px; fill: #151917; text-anchor: middle; dominant-baseline: central; } .ds-point:hover circle, .ds-point:focus-visible circle { fill: #151917; } .ds-point:hover text, .ds-point:focus-visible text { fill: #f36f21; } .ds-point:focus { outline: none; }"
+    },
+    {
+      "name": "Masthead Navigation",
+      "kind": "nav",
+      "description": "Sheet top margin: logo, five links with an orange current mark, LINE outline and the orange quote button.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">บริการ</a><a href=\"#\" aria-current=\"page\">ผลงาน</a><a href=\"#\">เครื่องจักร</a><a href=\"#\">เกี่ยวกับเรา</a><a href=\"#\">ข่าวสาร</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 24px; align-items: center; min-height: 64px; padding: 0 16px; border-bottom: 1.5px solid #151917; background: #fbfbf8; } .ds-nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-family: 'Bai Jamjuree', sans-serif; font-weight: 500; color: #151917; text-decoration: none; } .ds-nav a:hover { color: #b5480f; } .ds-nav a[aria-current='page']::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; background: #f36f21; } .ds-nav a:focus-visible { outline: 2px solid #b5480f; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Survey Sheet",
+    "overview": "The site reads as a map sheet of the ground Vessuwan has worked in Phayao and Chiang Rai. Delivered projects are plotted points on real district boundaries, services are written out as a legend with glyphs, and the fleet is the sheet's equipment schedule. Everything sits on a light sheet ground, ruled in ink, with square corners. Authority comes from measured facts, not ornament: places, Buddhist-era years, areas in ไร่ and งาน, lengths in metres, volumes in คิว. Density is that of an engineering document. Bands of content are separated by 1.5px ink rules, data sits in ruled tables, and photographs are framed insets of real drone and yard shots. One orange is used as surveyors use marking paint: for plotted points and for the single action a view asks for. Motion appears once. On load, the points plot in order of the year they were delivered. Everything else changes state quietly.",
+    "keyCharacteristics": [
+      "Real geography (district boundaries, Kwan Phayao, a true 10 km scale bar and a north arrow) as the first-viewport thesis",
+      "Six map inks and nothing else, buttons and form states included",
+      "Square forms with 1.5px ink rules; depth only for floating panels",
+      "Thai-first typography: Bai Jamjuree for display and figures, Anuphan for reading",
+      "Every number is counted from the company's own records and labelled with its source"
+    ],
+    "rules": [
+      { "name": "The Map Inks Rule", "body": "Only the ten tokens above appear on the public site. Errors are written in Marking Ink on a light orange wash; no red, green or blue outside water.", "section": "colors" },
+      { "name": "The One Orange Action Rule", "body": "Each view has at most one orange-filled control: \"ขอใบเสนอราคา\" in the header, the quote starter, or the closing action. Everywhere else, orange means a plotted point.", "section": "colors" },
+      { "name": "The Measured Fact Rule", "body": "Figures sit in tabular numerals with their unit and source: \"293 งานที่บันทึก\", \"300 ตัน\", \"28 ส.ค. 2569\". A figure with no source stays off the page.", "section": "typography" },
+      { "name": "The Title-First Rule", "body": "No eyebrow or kicker above a heading. Dates, counts and categories follow the title or sit in a spec row.", "section": "typography" },
+      { "name": "The Flat Sheet Rule", "body": "Nothing printed on the sheet casts a shadow. Only overlays float, and their shadows are ink-tinted with a soft blur. Never use hard offset shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do plot new projects through the content data. Location, year, size and agency come from the report text, at the precision the text allows.",
+      "Do keep one orange-filled action per view and use orange elsewhere only for plotted points.",
+      "Do label every figure with its unit and its source (\"นับจากรายงานผลงานในเว็บ\").",
+      "Do frame real photographs with a 1.5px ink border and serve the CDN's 640w, 1280w and 1920w variants through `srcset`.",
+      "Do keep the title-first order: heading, then the meta line."
+    ],
+    "donts": [
+      "Don't add rounded corners, pill buttons or soft cards. The previous site's softness is the anti-reference.",
+      "Don't introduce colors outside the map inks, error states included.",
+      "Don't draw map features that have no data behind them, such as roads, contours or precise site pins.",
+      "Don't put an eyebrow or kicker above a heading, or a big-number stats strip in a hero.",
+      "Don't state prices, rental rates or timelines anywhere, including through the AI assistant."
+    ]
+  }
+}
