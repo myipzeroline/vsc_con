@@ -163,27 +163,47 @@ export function locate(text: string, places: Place[], districts: District[]): Lo
   return undefined;
 }
 
-const MONTHS: Record<string, [number, string]> = {
-  Jan: [1, 'ม.ค.'], Feb: [2, 'ก.พ.'], Mar: [3, 'มี.ค.'], Apr: [4, 'เม.ย.'], May: [5, 'พ.ค.'], Jun: [6, 'มิ.ย.'],
-  Jul: [7, 'ก.ค.'], Aug: [8, 'ส.ค.'], Sep: [9, 'ก.ย.'], Oct: [10, 'ต.ค.'], Nov: [11, 'พ.ย.'], Dec: [12, 'ธ.ค.'],
-};
-const parseDate = (date = '') => date.match(/^(\d{1,2})\s+([A-Z][a-z]{2})\s+(\d{2})$/);
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const TH_MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const thaiMonth = (name: string) => TH_MONTHS.indexOf(name) + 1 || TH_MONTHS_FULL.indexOf(name) + 1;
+
+// The legacy export wrote "16 Jan 25", the admin date picker stores "2026-12-09", and people type
+// "9 ธ.ค. 2569" or "9/12/2569". All of them become one calendar date; Buddhist-era years are converted.
+function parseDate(input = ''): { y: number; m: number; d: number } | undefined {
+  const s = input.trim().replace(/[๐-๙]/g, c => String(c.charCodeAt(0) - 0x0e50));
+  let r: RegExpMatchArray | null;
+  let ymd: number[];
+  if ((r = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) ymd = [Number(r[1]), Number(r[2]), Number(r[3])];
+  else if ((r = s.match(/^(\d{1,2})\s+([A-Z][a-z]{2})\s+(\d{2})$/))) ymd = [2000 + Number(r[3]), EN_MONTHS.indexOf(r[2]) + 1, Number(r[1])];
+  else if ((r = s.match(/^(\d{1,2})\s*([\u0E00-\u0E7F.]+?)\s*(\d{4}|\d{2})$/))) ymd = [Number(r[3]) < 100 ? 2500 + Number(r[3]) : Number(r[3]), thaiMonth(r[2]), Number(r[1])];
+  else if ((r = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) ymd = [Number(r[3]), Number(r[2]), Number(r[1])];
+  else return undefined;
+  const [year, m, d] = ymd;
+  const y = year > 2400 ? year - 543 : year;
+  const at = new Date(Date.UTC(y, m - 1, d));
+  return m > 0 && at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d ? { y, m, d } : undefined;
+}
 
 export function thaiDate(date = '') {
-  const m = parseDate(date.trim());
-  if (!m || !MONTHS[m[2]]) return '';
-  return `${Number(m[1])} ${MONTHS[m[2]][1]} ${2000 + Number(m[3]) + 543}`;
+  const p = parseDate(date);
+  return p ? `${p.d} ${TH_MONTHS[p.m - 1]} ${p.y + 543}` : '';
 }
 
 export function sortableDate(date = '') {
-  const m = parseDate(date.trim());
-  if (!m || !MONTHS[m[2]]) return 0;
-  return (2000 + Number(m[3])) * 10000 + MONTHS[m[2]][0] * 100 + Number(m[1]);
+  const p = parseDate(date);
+  return p ? p.y * 10000 + p.m * 100 + p.d : 0;
+}
+
+// The value an <input type="date"> shows for a stored date, or '' when it is not a date.
+export function isoDate(date = '') {
+  const p = parseDate(date);
+  return p ? `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}` : '';
 }
 
 export function gregorianYear(row: { date?: string; path: string }) {
-  const m = parseDate((row.date || '').trim());
-  if (m) return 2000 + Number(m[3]);
+  const p = parseDate(row.date);
+  if (p) return p.y;
   const fromPath = row.path.match(/^\/(?:project-)?(20\d\d)/);
   return fromPath ? Number(fromPath[1]) : undefined;
 }

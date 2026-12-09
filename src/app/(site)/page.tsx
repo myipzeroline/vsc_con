@@ -23,12 +23,14 @@ export async function generateMetadata() {
   };
 }
 
-// Lead with the work that proves scale: named institutions, measured size, recent, structural.
+// The newest dated project leads, so work added in the admin shows here as soon as it is saved.
+// The other three prove scale: named institutions, measured size, recent, structural.
 function pickFeatured(projects: Entry[]) {
   const score = (e: Entry) => (e.institution ? 3 : 0) + (e.sizes.length ? 1 : 0) + ((e.year || 0) >= 2025 ? 1 : 0) + (['build', 'road', 'wall'].includes(e.type || '') ? 1 : 0);
-  const picks: Entry[] = [];
+  const newest = projects.find(p => p.image && p.sortDate);
+  const picks: Entry[] = newest ? [newest] : [];
   for (const e of projects.filter(p => p.image && p.location).sort((a, b) => score(b) - score(a) || b.sortDate - a.sortDate)) {
-    if (picks.some(p => (p.institution && p.institution === e.institution) || p.type === e.type)) continue;
+    if (picks.some(p => p.path === e.path || (p.institution && p.institution === e.institution) || p.type === e.type)) continue;
     picks.push(e);
     if (picks.length === 4) break;
   }
@@ -88,13 +90,13 @@ export default async function Home() {
             {plots.map((e, i) => (
               <Link key={e.path} href={e.path} className={i === 0 ? 'plot plot--lead' : 'plot'}>
                 <span className="plot__frame">
-                  <img {...responsive(e.image, i === 0 ? SIZES.full : SIZES.third)} alt={e.short} loading={i === 0 ? 'eager' : 'lazy'} />
+                  <img {...responsive(e.image, i === 0 ? SIZES.full : SIZES.third)} alt={e.alts[e.image]?.trim() || e.short} loading={i === 0 ? 'eager' : 'lazy'} />
                   {e.location && <span className="plot__pin"><i />{e.location.tambon ? `ต.${e.location.tambon}` : `อ.${e.location.amphoe}`}</span>}
                 </span>
                 <h3>{e.short}</h3>
                 <dl className="spec">
                   {e.institution && <><dt>หน่วยงาน</dt><dd>{e.institution}</dd></>}
-                  <dt>สถานที่</dt><dd>{placeLabel(e.location)}</dd>
+                  {e.location && <><dt>สถานที่</dt><dd>{placeLabel(e.location)}</dd></>}
                   {e.year && <><dt>ส่งมอบ</dt><dd>{e.dateLabel || `พ.ศ. ${yearBE(e.year)}`}</dd></>}
                   {e.sizes.length > 0 && <><dt>ขนาดงาน</dt><dd>{e.sizes.join(' · ')}</dd></>}
                   {e.type && <><dt>ประเภท</dt><dd>{typeLabel(e.type)}</dd></>}

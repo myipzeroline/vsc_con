@@ -156,7 +156,15 @@ p { margin: 0; text-wrap: pretty; }
 /* Featured plots */
 .plots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); }
 .plot { display: grid; align-content: start; gap: 14px; text-decoration: none; color: var(--ink); grid-column: span 4; }
-.plot--lead { grid-column: span 8; grid-row: span 2; }
+.plot--lead { grid-column: 1 / -1; }
+.plot--lead .spec { align-self: start; }
+@media (min-width: 1081px) {
+  /* The lead reads across the sheet: photo on eight columns, its facts on the four beside it,
+     so the three plots below hang from the same columns. */
+  .plot--lead { grid-template-columns: subgrid; grid-template-rows: auto 1fr; column-gap: normal; }
+  .plot--lead .plot__frame { grid-column: span 8; grid-row: span 2; }
+  .plot--lead h3, .plot--lead .spec { grid-column: span 4; }
+}
 .plot__frame { position: relative; overflow: hidden; border: var(--rule); background: var(--tint); }
 .plot__frame img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform .6s cubic-bezier(.22,1,.36,1); }
 .plot--lead .plot__frame img { aspect-ratio: 16 / 10; }
@@ -404,6 +412,7 @@ p { margin: 0; text-wrap: pretty; }
 @media (min-width: 721px) and (max-width: 1080px) {
   .plot { grid-column: span 6; }
   .plot--lead { grid-column: span 12; }
+  .plot:nth-child(n+4) { display: none; }
 }
 @media (max-width: 720px) {
   body { font-size: 1rem; }

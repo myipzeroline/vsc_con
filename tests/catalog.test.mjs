@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 import {
   isGenericTitle, displayTitle, shortTitle, effectiveCategory, bodyParagraphs,
-  workTypes, locate, gregorianYear, thaiDate, sizes, institution,
+  workTypes, locate, gregorianYear, thaiDate, sortableDate, isoDate, sizes, institution,
 } from '../src/lib/catalog.ts';
 
 const map = JSON.parse(await readFile(new URL('../src/lib/geo/map-data.json', import.meta.url)));
@@ -76,6 +76,25 @@ test('dates read as Thai Buddhist-era dates and years fall back to the URL', () 
   assert.equal(gregorianYear({ date: '', path: '/project-2024/3' }), 2024);
   assert.equal(gregorianYear({ date: '', path: '/2025/7' }), 2025);
   assert.equal(gregorianYear({ date: '', path: '/project-page/7' }), undefined);
+});
+
+test('dates entered in the admin sort as dates whichever way they were written', () => {
+  const dec9 = 20261209;
+  assert.equal(sortableDate('16 Jan 25'), 20250116, 'legacy export');
+  assert.equal(sortableDate('2026-12-09'), dec9, 'admin date picker');
+  assert.equal(sortableDate('9 ธ.ค. 2569'), dec9);
+  assert.equal(sortableDate('9 ธ.ค.69'), dec9);
+  assert.equal(sortableDate('9 ธันวาคม 2569'), dec9);
+  assert.equal(sortableDate('๙ ธันวาคม ๒๕๖๙'), dec9);
+  assert.equal(sortableDate('09/12/2569'), dec9);
+  assert.equal(sortableDate('9/12/2026'), dec9);
+  assert.equal(thaiDate('2026-12-09'), '9 ธ.ค. 2569');
+  assert.equal(thaiDate('9 ธันวาคม 2569'), '9 ธ.ค. 2569');
+  assert.equal(gregorianYear({ date: '2026-12-09', path: '/new-1765263000000' }), 2026);
+  for (const bad of ['', 'เร็วๆ นี้', '2026-02-30', '31/13/2569', '9 Foo 26']) assert.equal(sortableDate(bad), 0, bad);
+  assert.equal(isoDate('16 Jan 25'), '2025-01-16');
+  assert.equal(isoDate('9 ธ.ค. 2569'), '2026-12-09');
+  assert.equal(isoDate('ไม่ระบุ'), '');
 });
 
 test('sizes keep the measured quantities exactly as written', () => {

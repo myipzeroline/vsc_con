@@ -15,6 +15,7 @@ export type Entry = {
   id: string; path: string; category: string; title: string; short: string; description: string;
   image: string; images: string[]; videos: string[]; links: Content['links'];
   dateLabel: string; sortDate: number; year?: number;
+  alts: Record<string, string>;
   types: WorkType[]; type?: WorkType; location?: Location; sizes: string[]; institution?: string;
   machine?: MachineType; paragraphs: string[]; source: Content;
 };
@@ -35,7 +36,7 @@ function machineFor(path: string): MachineType | undefined {
   return key && types[key] ? { key, label: types[key].label, rental: types[key].rental } : undefined;
 }
 
-function toEntry(row: Content): Entry {
+export function toEntry(row: Content): Entry {
   const category = effectiveCategory(row);
   const machine = category === 'equipment' ? machineFor(row.path) : undefined;
   const title = displayTitle(row, machine?.label);
@@ -44,6 +45,7 @@ function toEntry(row: Content): Entry {
   return {
     id: row.id, path: row.path, category, title, short: shortTitle(title), description: row.description,
     image: row.image, images: row.images || [], videos: row.videos || [], links: row.links || [],
+    alts: row.imageAlts || {},
     dateLabel: thaiDate(row.date), sortDate: sortableDate(row.date), year: gregorianYear(row),
     types: kinds, type: kinds[0],
     location: category === 'project' ? locate(`${title}\n${body}`, places, districts) : undefined,

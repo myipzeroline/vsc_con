@@ -16,7 +16,7 @@ import { ProjectsExplorer, type ProjectCard } from '@/components/projects-explor
 import { QuoteForm } from '@/components/quote-form';
 import { FacebookIcon, LineIcon } from '@/components/icons';
 import { LEGAL_NAME, tel } from '@/components/site-footer';
-import type { WorkType } from '@/lib/catalog';
+import { isoDate, type WorkType } from '@/lib/catalog';
 import { responsive, SIZES } from '@/lib/images';
 
 type Params = { params: Promise<{ slug: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -196,7 +196,8 @@ function Detail({ entry, site, catalog }: { entry: Entry; site: SiteSettings; ca
   const projectLd = isProject ? {
     '@context': 'https://schema.org', '@type': 'CreativeWork', name: title, about: typeLabel(entry.type),
     ...(entry.location ? { locationCreated: { '@type': 'Place', name: placeLabel(entry.location) } } : {}),
-    ...(entry.year ? { dateCreated: String(entry.year) } : {}), ...(entry.image ? { image: absoluteUrl(entry.image) } : {}),
+    ...(entry.description ? { description: entry.description } : {}),
+    ...(entry.year ? { dateCreated: isoDate(entry.source.date) || String(entry.year) } : {}), ...(entry.image ? { image: absoluteUrl(entry.image) } : {}),
     creator: { '@id': absoluteUrl('/#business') }, url: absoluteUrl(entry.path),
   } : undefined;
 
@@ -214,11 +215,11 @@ function Detail({ entry, site, catalog }: { entry: Entry; site: SiteSettings; ca
       </PageHead>
       <div className="wrap record">
         <article>
-          {entry.image && <img className="record__cover" {...responsive(entry.image, SIZES.full)} alt={title} fetchPriority="high" />}
+          {entry.image && <img className="record__cover" {...responsive(entry.image, SIZES.full)} alt={entry.alts[entry.image]?.trim() || title} fetchPriority="high" />}
           {entry.source.comparison && <BeforeAfter comparison={entry.source.comparison} title={title} />}
           {entry.paragraphs.length > 0 && <div className="prose">{entry.paragraphs.map((p, i) => <p key={i}>{p}</p>)}</div>}
           {entry.videos.map((v, i) => { const url = safeVideo(v); return url ? <iframe key={i} src={url} title={`วิดีโอ ${title}`} className="video" loading="lazy" allowFullScreen /> : null; })}
-          {gallery.length > 0 && <><h2>ภาพจากหน้างาน</h2><Gallery images={gallery} title={title} /></>}
+          {gallery.length > 0 && <><h2>ภาพจากหน้างาน</h2><Gallery images={gallery} title={title} alts={entry.alts} /></>}
           {links.length > 0 && (
             <>
               <h2>ข้อมูลที่เกี่ยวข้อง</h2>
